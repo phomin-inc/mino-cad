@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>How Mino Lands on V1</title><style>
+body{background:#04150d;color:#eafff2;font-family:system-ui;margin:0;padding:28px}h1{color:#39ff88;font-size:42px;margin:0}.sub{color:#b7ffd2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+.card{border-radius:18px;padding:18px;color:#04150d}.card b{font-size:20px}.card p{margin:8px 0}
+.ladder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.step{background:#0b5d3b;border:2px solid #39ff88;border-radius:14px;padding:12px 16px;font-weight:700}.arrow{color:#39ff88;font-size:22px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #1d7a4d;padding:10px;text-align:left}th{color:#39ff88}
+</style></head><body>
+<h1>🤖 How Mino Lands on V1</h1><p class="sub">White body · neon green trim · black face, green eyes · top LiDAR puck · sealed bags only, never open bowls. Body ~720×520×780mm, walking pace.</p>
+<h2>Layers, in order</h2><div class="grid">
+<div class="card" style="background:#7CFC9A"><b>1 🧠 Jetson Brain</b><p>Compute = the thinking chip. Jetson Orin Nano STEP model downloaded.</p></div>
+<div class="card" style="background:#6ee7ff"><b>2 👁️ Smart-8 Eyes</b><p>LiDAR = laser eyes measuring distance. 2× Livox Mid-360S main + 6× TFmini ToF ring = 8 total.</p></div>
+<div class="card" style="background:#ffd166"><b>3 🛞 Hub Wheels ×4</b><p>Motor inside wheel. 10-inch, IP65, encoder = counts turns. Climbs SF streets/curb cuts.</p></div>
+<div class="card" style="background:#ff9ecb"><b>4 🔥 Heated Sealed Cargo</b><p>Heater keeps pho hot, sealed bags, locked lid. No open bowls, no spills.</p></div>
+<div class="card" style="background:#c3a6ff"><b>5 🔋 Battery</b><p>Power budget: Smart-8 LiDAR ~17W vs literal 8×3D 52–120W. Smart wins.</p></div>
+<div class="card" style="background:#a7f3d0"><b>6 🦴 Chassis</b><p>Frame everything bolts to. Husky/TurtleBot meshes = reference, Mino body = ours.</p></div>
+<div class="card" style="background:#93c5fd"><b>7 📡 Dispatch Comms</b><p>Orders in, location out, runner/customer chat. Same order ID end to end.</p></div>
+<div class="card" style="background:#fca5a5"><b>8 🛡️ Safety</b><p>Stop for people, curb/drop detection, locked gates, supervised sidewalk first.</p></div>
+</div>
+<h2>Test Ladder</h2><div class="ladder">
+<span class="step">Isaac Twin (sim)</span><span class="arrow">→</span><span class="step">Bench</span><span class="arrow">→</span><span class="step">Rolling</span><span class="arrow">→</span><span class="step">8 LiDAR</span><span class="arrow">→</span><span class="step">Heater/Lid</span><span class="arrow">→</span><span class="step">Dispatch</span><span class="arrow">→</span><span class="step">Supervised Sidewalk</span></div>
+<h2>Costs (LiDAR + wheels only, Dec 27 report)</h2>
+<table><tr><th>Path</th><th>Cost</th><th>Verdict</th></tr>
+<tr><td>Cheap proof 8×TFmini</td><td>$700–1,000</td><td>Proximity only</td></tr>
+<tr><td><b>Smart-8 chosen</b> 2×Mid-360S + 6×TFmini + 4 hub</td><td><b>$2,940–3,040</b></td><td><b>V1 lands here</b></td></tr>
+<tr><td>Literal 8×3D</td><td>$8,100–13,700</td><td>Overkill power/cost</td></tr></table>
+<p>No purchase yet — Kobe approves exact model/budget first.</p>
+</body></html>
