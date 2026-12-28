@@ -1,5 +1,8 @@
 # Mino CAD — original parametric delivery bot
 
+![How Mino Lands on V1 — from order to sealed heated delivery](docs/how-mino-lands-v1.svg)
+
+
 Original concept CAD for **Mino**, Phomin's delivery bot. Every shape here was
 drawn from scratch as simple parametric primitives (tapered boxes, cylinders,
 rounded plates). Dimensions are in the same public size class as sidewalk /
