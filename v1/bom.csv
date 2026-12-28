@@ -1,0 +1,22 @@
+item,spec,qty,est_mass_kg
+Chassis plate,Aluminium 640x460x40,1,5.5
+Body shell panels,HDPE/ABS tapered shell,1 set,4.5
+Cargo liner + insulation,Food-safe liner + 14mm foam,1 set,1.8
+Sealed-bag insert,Removable tote 360x300x260 + seal bar,2,1.2
+Bowl cradle + drink tray,Ring dia190 + tray 120x240,1 set,0.5
+Lid + hinge + latch + gasket,620x460x55 silicone gasket,1 set,2.6
+Wheels with hub motors,Dia220x70 approx 250W class,4,8.0
+Motor controllers,Current-limited e-stop input,2-4,1.0
+Battery pack,Certified 48V approx 20Ah with BMS,1,6.5
+Battery tray + rails + strap,420x300x90,1 set,1.0
+Sensor mast + head,Tube dia36 head 140x92x70,1,0.8
+Lidar,360deg puck dia approx 90,1,0.4
+Cameras,Wide-angle front pair + rear,3,0.3
+Ultrasonic/ToF rangers,Short-range,6,0.2
+IMU + GNSS,9-axis + GNSS antenna,1 set,0.2
+Compute,Embedded Linux + watchdog,1,0.4
+E-stop + lights + buzzer,Mushroom e-stop light bars,1 set,0.5
+Lid lock + tamper switch,Lock + lid-open sensor,1 set,0.3
+Wiring/connectors/fuses,Automotive-grade fused,1 set,1.2
+Fasteners,M5/M6 stainless + rivets,1 set,0.8
+Bumpers + mudguards,Front/rear bars + guards,1 set,1.3

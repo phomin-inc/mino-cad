@@ -1,0 +1,146 @@
+#usda 1.0
+(
+    defaultPrim = "Minoverse"
+    metersPerUnit = 1
+    upAxis = "Y"
+    doc = "Mino v0 Omniverse / Minoverse — one SF block, heat-colored live surroundings. Original Phomin scene; no third-party vehicle design."
+)
+
+def Xform "Minoverse"
+{
+    def Xform "Street"
+    {
+        def Cube "Road"
+        {
+            double size = 1
+            float3 xformOp:scale = (16, 0.1, 150)
+            double3 xformOp:translate = (0, -0.05, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.09, 0.13, 0.11)]
+        }
+        def Cube "Sidewalk_L"
+        {
+            double size = 1
+            float3 xformOp:scale = (5, 0.12, 150)
+            double3 xformOp:translate = (-10.5, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.14, 0.27, 0.20)]
+        }
+        def Cube "Sidewalk_R"
+        {
+            double size = 1
+            float3 xformOp:scale = (5, 0.12, 150)
+            double3 xformOp:translate = (10.5, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.14, 0.27, 0.20)]
+        }
+        def Cube "Crosswalk"
+        {
+            double size = 1
+            float3 xformOp:scale = (15, 0.15, 4)
+            double3 xformOp:translate = (0, 0.03, -18)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(1, 1, 1)]
+        }
+    }
+
+    def Xform "Buildings_HeatBlue"
+    {
+        def Cube "Building_L1" { double size = 1 float3 xformOp:scale = (9, 14, 8) double3 xformOp:translate = (-19, 7, 30) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.18, 0.48, 1)] }
+        def Cube "Building_R1" { double size = 1 float3 xformOp:scale = (9, 20, 8) double3 xformOp:translate = (19, 10, 18) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.18, 0.48, 1)] }
+        def Cube "Building_L2" { double size = 1 float3 xformOp:scale = (9, 11, 8) double3 xformOp:translate = (-19, 5.5, -6) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.18, 0.48, 1)] }
+        def Cube "Building_R2" { double size = 1 float3 xformOp:scale = (9, 16, 8) double3 xformOp:translate = (19, 8, -30) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.18, 0.48, 1)] }
+    }
+
+    def Xform "Mino"
+    {
+        double3 xformOp:translate = (0, 0, 34)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        def Cube "Body"
+        {
+            double size = 1
+            float3 xformOp:scale = (2.2, 1.5, 3.2)
+            double3 xformOp:translate = (0, 1.05, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.06, 0.32, 0.20)]
+        }
+        def Cube "Cabin"
+        {
+            double size = 1
+            float3 xformOp:scale = (1.9, 0.8, 1.7)
+            double3 xformOp:translate = (0, 2.05, -0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.22, 1, 0.53)]
+        }
+        def Cylinder "LidarPuck"
+        {
+            double radius = 0.42
+            double height = 0.35
+            double3 xformOp:translate = (0, 2.75, -0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.22, 1, 0.53)]
+        }
+        def Cube "SealedBagBox"
+        {
+            double size = 1
+            float3 xformOp:scale = (1.4, 0.7, 0.9)
+            double3 xformOp:translate = (0, 1.15, 0.75)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(1, 0.36, 0.64)]
+        }
+        def Camera "FrontSeatCamera"
+        {
+            double3 xformOp:translate = (0, 3.1, 1.2)
+            float3 xformOp:rotateXYZ = (0, 180, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            float focalLength = 18
+        }
+        def Camera "RearSeatCamera"
+        {
+            double3 xformOp:translate = (0, 3.1, -1.2)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            float focalLength = 18
+        }
+    }
+
+    def Xform "Actors_HeatByType"
+    {
+        def Cube "Car_HeatYellow"
+        {
+            double size = 1 float3 xformOp:scale = (2.1, 0.9, 4.4) double3 xformOp:translate = (-4.6, 0.65, 8)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(1, 0.84, 0.04)]
+        }
+        def Capsule "Pedestrian_HeatRed"
+        {
+            double radius = 0.3 double height = 1.1 double3 xformOp:translate = (0, 1, -18)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(1, 0.18, 0.18)]
+        }
+        def Capsule "BikeRider_HeatOrange"
+        {
+            double radius = 0.26 double height = 0.9 double3 xformOp:translate = (-6.8, 1.3, 18)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(1, 0.54, 0)]
+        }
+        def Cube "ParkedCar_HeatBlue"
+        {
+            double size = 1 float3 xformOp:scale = (2, 0.8, 4.2) double3 xformOp:translate = (7, 0.6, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.48, 0.65, 1)]
+        }
+    }
+
+    def Xform "Goals"
+    {
+        def Cube "RestaurantPickup" { double size = 1 float3 xformOp:scale = (0.4, 5, 0.4) double3 xformOp:translate = (-9, 2.5, 34) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.22, 1, 0.53)] }
+        def Cube "CustomerDropoff" { double size = 1 float3 xformOp:scale = (0.4, 5, 0.4) double3 xformOp:translate = (9, 2.5, -36) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(1, 0.36, 0.64)] }
+    }
+
+    def DistantLight "Sun"
+    {
+        float inputs:intensity = 2.2
+        float3 xformOp:rotateXYZ = (-50, 30, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+}

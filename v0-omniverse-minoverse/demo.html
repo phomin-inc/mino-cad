@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Mino v0 — Omniverse / Minoverse 3D Live Surroundings</title>
+<style>body{margin:0;background:#04150e;color:#eafff2;font-family:system-ui;overflow:hidden}
+#bar{position:fixed;z-index:5;left:12px;top:12px;background:rgba(4,30,20,.88);padding:14px 16px;border:1px solid #1f7a4d;border-radius:16px;max-width:430px}
+h1{margin:0 0 6px;font-size:22px}.sub{opacity:.9;font-size:14px;line-height:1.35}
+button{background:#123d29;color:#eafff2;border:1px solid #39ff88;padding:8px 12px;border-radius:20px;font-weight:700;cursor:pointer;margin:6px 4px 0 0}
+button.on{background:#39ff88;color:#04150e}
+#legend{position:fixed;z-index:5;right:12px;top:12px;background:rgba(4,30,20,.88);padding:12px;border-radius:14px;border:1px solid #1f7a4d;font-size:13px;line-height:1.7}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+#status{position:fixed;z-index:5;left:12px;bottom:12px;background:rgba(4,30,20,.9);padding:10px 14px;border-radius:12px;border:1px solid #39ff88;font-weight:700}
+canvas{display:block}#labels{position:fixed;inset:0;pointer-events:none;z-index:4}
+.lab{position:absolute;transform:translate(-50%,-100%);background:rgba(0,0,0,.65);padding:2px 7px;border-radius:8px;font-size:11px;white-space:nowrap}
+@media(max-width:700px){#legend{display:none}#bar{max-width:82vw}}</style></head><body>
+<div id=bar><h1>MINO v0 — Live Surroundings</h1>
+<div class=sub>Waymo-style 3D passenger visual, Phomin version: what Mino sees around it, live. Objects are <b>heat-colored by type + distance</b> — red = close / stop, yellow = near, blue = far. NVIDIA Omniverse / Isaac Sim version is in this same folder (<code>omniverse/</code>).</div>
+<button data-v=both class=on>Front + Rear</button><button data-v=front>Front seat</button><button data-v=rear>Rear seat</button><button data-v=orbit>Orbit</button>
+<button id=play>⏸ Pause</button></div>
+<div id=legend><b>Object heat</b><br>
+<span class=dot style="background:#ff2d2d"></span>Pedestrian<br>
+<span class=dot style="background:#ff8a00"></span>Bike / scooter<br>
+<span class=dot style="background:#ffd60a"></span>Car<br>
+<span class=dot style="background:#2d7bff"></span>Building / parked<br>
+<span class=dot style="background:#39ff88"></span>Mino + path<br>
+Near → red glow · Far → blue</div>
+<div id=labels></div><div id=status>Pickup → navigating</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x061a12);scene.fog=new THREE.Fog(0x061a12,45,130);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const camF=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300),camR=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300),camO=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+scene.add(new THREE.HemisphereLight(0xbfffd9,0x0a2a1a,1.1));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(20,35,10);scene.add(sun);
+const M=(c,e)=>new THREE.MeshStandardMaterial({color:c,emissive:e||c,emissiveIntensity:.35,roughness:.6});
+function box(w,h,d,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);(parent||scene).add(m);return m}
+function cyl(r,h,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),M(c));m.position.set(x,y,z);(parent||scene).add(m);return m}
+// street
+const road=box(16,.1,150,0x16211c,0,-.05,0);road.material.emissiveIntensity=.05;
+box(5,.12,150,0x244434,-10.5,0,0);box(5,.12,150,0x244434,10.5,0,0);
+for(let z=-70;z<75;z+=6)box(.35,.14,3,0x39ff88,0,.02,z);
+for(let z=-66;z<75;z+=12){box(.25,.14,5,0xeafff2,-7.8,.02,z);box(.25,.14,5,0xeafff2,7.8,.02,z)}
+// crosswalk
+for(let x=-7;x<=7;x+=2)box(1.2,.15,4,0xffffff,x,.03,-18);
+// path line
+const pathPts=[];for(let z=42;z>=-42;z-=2)pathPts.push(new THREE.Vector3(Math.sin(z*.04)*1.2,.18,z));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pathPts),new THREE.LineBasicMaterial({color:0x39ff88})));
+const actors=[]; // {obj,type,base,label,update}
+function label(text,obj,y){const el=document.createElement('div');el.className='lab';el.textContent=text;labels.appendChild(el);return{el,obj,y}}
+function reg(obj,type,base,text,y,update){actors.push({obj,type,base,update,lab:label(text,obj,y)});return obj}
+// buildings (blue, far heat)
+for(let i=0;i<14;i++){const side=i%2?1:-1,z=-63+i*9.5,h=9+(i*37%16),b=box(9,h,8,0x2d7bff,side*19,h/2,z);
+ for(let w=0;w<8;w++)box(.15,1,1.1,0xbfe3ff,side*14.4,2+w*1.7,z-2.5+(w%3)*2.5);
+ if(i%4==0)reg(b,'building',0x2d7bff,'BUILDING',h+1)}
+// restaurant + customer markers
+box(7,4,1,0x39ff88,-13,2,34);reg(box(.4,5,.4,0x39ff88,-9,2.5,34),'goal',0x39ff88,'RESTAURANT · PICKUP',5.6);
+box(7,4,1,0xff5da2,13,2,-36);reg(box(.4,5,.4,0xff5da2,9,2.5,-36),'goal',0xff5da2,'CUSTOMER · ORDER #001',5.6);
+// MINO
+const mino=new THREE.Group();scene.add(mino);
+box(2.2,1.5,3.2,0x0f5132,0,1.05,0,mino);box(1.9,.8,1.7,0x39ff88,0,2.05,-.2,mino);
+box(1.7,.55,.12,0xbfffd9,0,1.55,-1.65,mino);box(1.4,.7,.9,0xff5da2,0,1.15,.75,mino); // sealed bag box
+cyl(.42,.35,0x39ff88,0,2.75,-.2,mino); // lidar puck
+[[-1.05,1.05],[1.05,1.05],[-1.05,-1.05],[1.05,-1.05]].forEach(p=>{const w=cyl(.48,.3,0x111111,p[0],.48,p[1],mino);w.rotation.z=Math.PI/2});
+reg(mino,'mino',0x39ff88,'MINO · ORDER #001',3.6);
+// lidar rings
+const rings=[];for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:0x39ff88,transparent:true,opacity:.5,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.22;scene.add(r);rings.push(r)}
+// cars (yellow)
+function car(x,z,dir,speed,col){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(2.1,.75,4.4,col||0xffd60a,0,.65,0,g);box(1.8,.65,2.1,0x222222,0,1.3,-.2,g);
+ [[-.95,1.4],[.95,1.4],[-.95,-1.4],[.95,-1.4]].forEach(p=>{const w=cyl(.42,.28,0x111111,p[0],.42,p[1],g);w.rotation.z=Math.PI/2});
+ return reg(g,'car',0xffd60a,'CAR',2.3,t=>{g.position.z+=dir*speed;if(g.position.z>78)g.position.z=-78;if(g.position.z<-78)g.position.z=78})}
+car(-4.6,20,-1,.16);car(-4.6,-45,-1,.13,0xffb300);car(4.8,-8,1,.11,0xffe45e);car(4.8,52,1,.15);
+// parked cars (blue-yellow)
+[-28,4,28].forEach(z=>{const g=new THREE.Group();g.position.set(7,0,z);scene.add(g);box(2,.7,4.2,0x7aa7ff,0,.6,0,g);box(1.7,.6,2,0x223,0,1.2,0,g);reg(g,'parked',0x7aa7ff,'PARKED CAR',2.1)});
+// pedestrians (red)
+function person(x,z,phase){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cyl(.28,1.05,0xff2d2d,0,.95,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),M(0xff6b6b));head.position.y=1.85;g.add(head);
+ box(.22,.75,.22,0xaa1111,-.18,.38,0,g);box(.22,.75,.22,0xaa1111,.18,.38,0,g);
+ return reg(g,'pedestrian',0xff2d2d,'PEDESTRIAN',2.7,t=>{g.position.x=x+Math.sin(t*.00045+phase)*6.5;g.position.y=Math.abs(Math.sin(t*.01+phase))*.08})}
+person(0,-18,0);person(-6,8,2.4);person(6,-34,4.2);
+// bikes (orange)
+function bike(x,z,dir){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const w1=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,10,24),M(0xff8a00));w1.position.set(0,.42,.65);g.add(w1);
+ const w2=w1.clone();w2.position.z=-.65;g.add(w2);box(.14,.14,1.35,0xff8a00,0,.72,0,g);
+ cyl(.24,.85,0xff8a00,0,1.35,-.1,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),M(0xffb066));hd.position.set(0,2.05,-.1);g.add(hd);
+ return reg(g,'bike',0xff8a00,'BIKE',2.8,t=>{g.position.z+=dir*.22;if(g.position.z>75)g.position.z=-75;if(g.position.z<-75)g.position.z=75})}
+bike(-6.8,34,-1);bike(6.8,-52,1);
+// trees / cones
+for(let z=-60;z<70;z+=15){[-11.5,11.5].forEach(x=>{cyl(.16,1.4,0x6b4a2b,x,.7,z);const s=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,12),M(0x1f9d63));s.position.set(x,2.2,z);scene.add(s)})}
+[[-2,-24],[2.5,-12],[-3,16]].forEach(p=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.42,1,18),M(0xff6a00));c.position.set(p[0],.5,p[1]);scene.add(c);reg(c,'cone',0xff6a00,'CONE',1.5)});
+let view='both',playing=true,t0=performance.now(),pausedAt=0;
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b))});
+play.onclick=()=>{playing=!playing;play.textContent=playing?'⏸ Pause':'▶ Run demo';if(!playing)pausedAt=performance.now();else t0+=performance.now()-pausedAt};
+const hot=new THREE.Color(0xff2020),warm=new THREE.Color(0xffd60a),cold=new THREE.Color(0x2d7bff),tmp=new THREE.Color();
+function heat(actor){const d=actor.obj.position.distanceTo(mino.position);
+ if(actor.type==='mino'||actor.type==='goal')return;
+ const base=new THREE.Color(actor.base);
+ if(d<9)tmp.copy(base).lerp(hot,.75);else if(d<20)tmp.copy(base).lerp(warm,.45);else tmp.copy(base).lerp(cold,.45);
+ actor.obj.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.copy(tmp);o.material.emissiveIntensity=d<9?.95:d<20?.6:.32}})}
+// clone materials once so heat doesn't bleed
+actors.forEach(a=>a.obj.traverse(o=>{if(o.isMesh)o.material=o.material.clone()}));
+function placeLabels(cam,vx,vw){actors.forEach(a=>{const p=new THREE.Vector3();a.obj.getWorldPosition(p);p.y+=a.y;p.project(cam);
+ const vis=p.z<1&&Math.abs(p.x)<1&&Math.abs(p.y)<1;a.lab.el.style.display=vis?'block':'none';
+ if(vis){a.lab.el.style.left=(vx+(p.x*.5+.5)*vw)+'px';a.lab.el.style.top=((-p.y*.5+.5)*innerHeight)+'px'}})}
+function frame(now){requestAnimationFrame(frame);const t=playing?now-t0:pausedAt-t0;
+ const cycle=(t*.0011)%1, z=42-cycle*84;let stop=false;
+ // pedestrian crossing at z=-18: Mino slows/stops near it
+ const pedZ=-18,dz=z-pedZ;let mz=z;if(dz>0&&dz<7){mz=pedZ+7*Math.pow(dz/7,.45);stop=dz<3.2}
+ mino.position.set(Math.sin(mz*.04)*1.2,0,mz);mino.rotation.y=Math.PI+Math.cos(mz*.04)*.05;
+ actors.forEach(a=>{if(a.update&&playing)a.update(now);heat(a)});
+ rings.forEach((r,i)=>{const s=2+((now*.004+i*3.2)%13);r.scale.set(s,s,1);r.position.x=mino.position.x;r.position.z=mino.position.z;r.material.opacity=.55*(1-s/15)});
+ status.textContent=cycle<.08?'Pickup at restaurant · sealed green bag loaded':stop?'STOP — pedestrian in crosswalk':mz<-34?'Arrived · lid unlock for customer':'Navigating · order #001 · '+Math.max(0,Math.round(mz+36))+' m to customer';
+ // cameras: front = passenger looking forward from Mino, rear = looking back
+ camF.position.set(mino.position.x,3.1,mino.position.z+1.2);camF.lookAt(mino.position.x*.6,1.2,mino.position.z-26);
+ camR.position.set(mino.position.x,3.1,mino.position.z-1.2);camR.lookAt(mino.position.x*.6,1.2,mino.position.z+26);
+ camO.position.set(mino.position.x+17,15,mino.position.z+21);camO.lookAt(mino.position.x,1,mino.position.z-4);
+ renderer.setScissorTest(false);
+ if(view==='both'){const w=innerWidth/2;renderer.setScissorTest(true);
+  renderer.setViewport(0,0,w,innerHeight);renderer.setScissor(0,0,w,innerHeight);camF.aspect=w/innerHeight;camF.updateProjectionMatrix();renderer.render(scene,camF);
+  renderer.setViewport(w,0,w,innerHeight);renderer.setScissor(w,0,w,innerHeight);camR.aspect=w/innerHeight;camR.updateProjectionMatrix();renderer.render(scene,camR);
+  placeLabels(camF,0,w);status.textContent='FRONT seat  |  REAR seat  ·  '+status.textContent;
+ }else{const cam=view==='front'?camF:view==='rear'?camR:camO;renderer.setViewport(0,0,innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.render(scene,cam);placeLabels(cam,0,innerWidth)}}
+requestAnimationFrame(frame);addEventListener('resize',()=>renderer.setSize(innerWidth,innerHeight));
+</script></body></html>
